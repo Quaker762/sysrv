@@ -144,5 +144,6 @@ void srv_kpalloc_MarkRegionUnusable(srv_physical_address_t base_address, size_t 
 
         kpalloc_bitmap_SetBit(curr_bit_index);
         curr_bit_index++;
+        free_pages--; /* We are now down a page */
     }
 }
