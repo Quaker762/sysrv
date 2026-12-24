@@ -117,3 +117,11 @@ void* srv_hal_PhysToVirt(srv_physical_address_t pa)
 
     return va_as_ptr;
 }
+
+srv_physical_address_t srv_hal_VirtToPhys(const void* va)
+{
+    /* Perform cast-fu to get turn va into a uintptr_t (so we can do math on it) */
+    const uintptr_t va_as_uintptr = (uintptr_t)va - SRV_PAGING_KERNEL_REGION_BASE;
+
+    return (srv_physical_address_t)va_as_uintptr;
+}

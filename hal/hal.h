@@ -177,4 +177,13 @@ page_table_entry_t* srv_hal_WalkPageTable(const page_table_t* page_table, srv_vi
  */
 void* srv_hal_PhysToVirt(srv_physical_address_t pa);
 
+/**
+ * @brief Convert a virtual address to a Physical Address
+ *
+ * @param[in] va @c void pointer to the address to convert
+ *
+ * @return An @c srv_physical_address_t containing the converted physical address
+ */
+srv_physical_address_t srv_hal_VirtToPhys(const void* va);
+
 #endif
