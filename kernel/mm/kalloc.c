@@ -39,7 +39,7 @@ void* srv_kalloc_EternalAlloc(size_t size)
 [[gnu::malloc]] void* srv_kalloc_EternalAllocAligned(size_t size, size_t alignment)
 {
     /* Align the current allocation pointer */
-    curr_kalloc_eternal_address = curr_kalloc_eternal_address + (curr_kalloc_eternal_address & (alignment - 1ULL));
+    curr_kalloc_eternal_address = (curr_kalloc_eternal_address + alignment - 1ULL) & ~(alignment - 1ULL);
 
     return srv_kalloc_EternalAlloc(size);
 }
