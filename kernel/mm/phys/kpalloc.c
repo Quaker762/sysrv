@@ -100,29 +100,15 @@ void* srv_kpalloc_AllocPage(void)
             continue;
         }
 
-        /* This entry is completely free! Take bit0 */
-        if (bitmap_entry == 0ULL)
-        {
-            kpalloc_bitmap_SetBit(0ULL);
+        /* Find the first bit that's free */
+        const size_t first_bit_free = __builtin_ctzl(~bitmap_entry);
+        const size_t page_bit_index = bit_index + first_bit_free;
+        kpalloc_bitmap_SetBit(page_bit_index);
 
-            /* Construct the page address to return */
-            page_ptr = kpalloc_bitmap_BitIndexToPageAddress(bit_index);
-            free_pages--;
+        page_ptr = kpalloc_bitmap_BitIndexToPageAddress(page_bit_index);
+        free_pages--;
 
-            break;
-        }
-        else
-        {
-            /* Find the first bit that's free */
-            const size_t first_bit_free = __builtin_ctzl(~bitmap_entry);
-            const size_t page_bit_index = bit_index + first_bit_free;
-            kpalloc_bitmap_SetBit(page_bit_index);
-
-            page_ptr = kpalloc_bitmap_BitIndexToPageAddress(page_bit_index);
-            free_pages--;
-
-            break;
-        }
+        break;
     }
 
     return page_ptr;
