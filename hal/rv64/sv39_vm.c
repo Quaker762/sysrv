@@ -8,6 +8,7 @@
 #include <hal.h>
 
 #include "rv64_vm.h"
+#include "paging.h"
 
 #define RV64_PTE_VALID   (1ULL << 0ULL) /**< Sv39 PTE Valid bit */
 #define RV64_PTE_READ    (1ULL << 1ULL) /**< Sv39 PTE Read bit */
@@ -104,4 +105,15 @@ page_table_entry_t* srv_hal_WalkPageTable(const page_table_t* page_table, srv_vi
     }
 
     return found_pte;
+}
+
+void* srv_hal_PhysToVirt(srv_physical_address_t pa)
+{
+    /* Add the base virtual address onto the physical address */
+    const uintptr_t va = (pa + SRV_PAGING_KERNEL_REGION_BASE);
+
+    /* Perform cast-fu*/
+    const void* va_as_ptr = (void*)va;
+
+    return va_as_ptr;
 }

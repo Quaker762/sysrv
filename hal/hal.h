@@ -88,6 +88,23 @@ bool srv_hal_IsPTEDirty(const page_table_entry_t* pte);
 bool srv_hal_IsPTEValid(const page_table_entry_t* pte);
 
 /**
+ * @brief Get the physical address of a page table entry
+ *
+ * @param[in] pte The page table entry to get the physical address
+ *
+ * @return Physical address of the PTE
+ */
+srv_physical_address_t srv_hal_GetPTEPhysAddr(const page_table_entry_t* pte);
+
+/**
+ * @brief Set the physical address of a page table entry
+ *
+ * @param[in] pte The page table entry to set the Physical Address of
+ * @param[in] pa  The physical address to set
+ */
+void srv_hal_SetPTEAddress(page_table_entry_t* pte, srv_physical_address_t pa);
+
+/**
  * @brief Write a character to the debug terminal
  *
  * @param[in] c The character to write to the debug terminal
@@ -150,5 +167,14 @@ char* srv_hal_GetExceptionString(const srv_hal_exception_cause_t cause);
  * @return @c NULL if the given page table entry is unmapped or cannot be found
  */
 page_table_entry_t* srv_hal_WalkPageTable(const page_table_t* page_table, srv_virtual_address_t va);
+
+/**
+ * @brief Convert a physical address to a Virtual Address
+ *
+ * @param[in] pa The physical address to convert
+ *
+ * @return @c void pointer to the address that can be dereferenced
+ */
+void* srv_hal_PhysToVirt(srv_physical_address_t pa);
 
 #endif
