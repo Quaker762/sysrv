@@ -31,6 +31,7 @@ set(KERNEL_SOURCE_FILES
     lock/spinlock.c
     mm/kalloc.c
     mm/phys/kpalloc.c
+    mm/vmm.c
 )
 
 # Add any Architecture specific source files
