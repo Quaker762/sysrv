@@ -101,6 +101,24 @@ static inline uint32_t fdt_Read32(const uint8_t* ptr)
 }
 
 /**
+ * @brief Read a quad word from the Device Tree structure
+ *
+ * @param[in] ptr Pointer to the word to read
+ *
+ * @return The word at the pointer in the correct CPU byte order
+ */
+static inline uint32_t fdt_Read64(const uint8_t* ptr)
+{
+#ifdef SRV_SYSTEM_BIG_ENDIAN
+#error "Big Endian Systems are unsupported! You probably ate a SPARC!"
+#else
+    uint64_t qword;
+    (void)memcpy((void*)&qword, (const void*)ptr, sizeof(uint64_t));
+    return __builtin_bswap64(qword);
+#endif
+}
+
+/**
  * @brief Inserts a child node into a node's children list
  *
  * @param[in] node  The node to insert the child into
@@ -302,4 +320,51 @@ size_t srv_fdt_GetMemorySize(void)
     }
 
     return 0ULL;
+}
+
+size_t srv_fdt_GetReservedRegionCount(void)
+{
+    size_t reserved_region_count = 0ULL;
+
+    const fdt_node_t* reserved_memory_node = fdt_FindNodeByName(root_node, "reserved-memory");
+
+    if (reserved_memory_node != NULL)
+    {
+        /* Walk each child and count all that are valid */
+        for (size_t i = 0ULL; i < FDT_MAX_CHILDREN; i++)
+        {
+            if (reserved_memory_node->children[i] != NULL)
+            {
+                reserved_region_count++;
+            }
+        }
+    }
+
+    return reserved_region_count;
+}
+
+void srv_fdt_GetReservedMemoryRegion(size_t region_index, fdt_reserved_memory_region_t* const region)
+{
+    /* FIXME: Should we cache this? */
+    const fdt_node_t* reserved_memory_node = fdt_FindNodeByName(root_node, "reserved-memory");
+
+    if (reserved_memory_node != NULL)
+    {
+        const struct fdt_node* child = reserved_memory_node->children[region_index];
+
+        /* Search for the "reg" property */
+        for (size_t prop_index = 0ULL; prop_index < FDT_MAX_PROPERTIES; prop_index++)
+        {
+            const fdt_node_property_t* prop = child->properties[prop_index];
+
+            if (strcmp(prop->name, "reg") == 0)
+            {
+                /* Just return the size in bytes. We don't bother with the upper word */
+                region->base   = fdt_Read64(&prop->value[0]);
+                region->length = fdt_Read64(&prop->value[8]);
+
+                break;
+            }
+        }
+    }
 }

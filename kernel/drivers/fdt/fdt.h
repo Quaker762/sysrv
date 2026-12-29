@@ -29,6 +29,15 @@ struct fdt_header
 };
 
 /**
+ * @brief FDT reserved memory region struct type
+ */
+typedef struct
+{
+    uintptr_t base;   /**< The base address of the reserved region*/
+    size_t    length; /**< The length of the reserve region */
+} fdt_reserved_memory_region_t;
+
+/**
  * @brief Initialize the FDT
  *
  * @param[in] fdt_ptr Pointer to the FDT
@@ -51,3 +60,18 @@ size_t srv_fdt_GetFDTSize(void);
  * @return The amount of memory in the system, in bytes
  */
 size_t srv_fdt_GetMemorySize(void);
+
+/**
+ * @brief Get the number of reserved-memory regions in the FDT
+ *
+ * @return The number of reserved memory regions as an integer
+ */
+size_t srv_fdt_GetReservedRegionCount(void);
+
+/**
+ * @brief Fill a reserved memory region
+ *
+ * @param[in] region_index The index of this region
+ * @param[out] region      The region structure to populate as supplied by the caller
+ */
+void srv_fdt_GetReservedMemoryRegion(size_t region_index, fdt_reserved_memory_region_t* const region);
