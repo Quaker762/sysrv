@@ -12,6 +12,9 @@
 
 #define SRV_PAGING_PTE_PER_TABLE       512UL /**< Number of Page Table Entries in a Page Table */
 
+#define SRV_PAGING_PTE_OFFSET_SHIFT    12UL /**< Number of bits that make up the offset field of the Virtual Address */
+#define SRV_PAGING_PTE_PAGE_SHIFT      10UL /**< Page shift */
+
 #define SRV_PAGING_KERNEL_VIRTUAL_BASE (uintptr_t)0xFFFFFFFF80000000ULL
 #define SRV_PAGING_KERNEL_REGION_BASE  (uintptr_t)0xFFFFFFFF00000000ULL
 

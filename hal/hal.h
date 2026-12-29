@@ -29,6 +29,19 @@ typedef uintptr_t srv_virtual_address_t;  /**< Virtual Address type, aliased to 
 
 typedef void (*trap_handler_t)(void);
 
+typedef void* (*page_alloc_fn_t)(void);
+
+/**
+ * @brief Page table walk result codes
+ */
+typedef enum
+{
+    SRV_HAL_PT_WALK_RESULT_MAPPED,   /**< The virtual address has a physical page mapped to it */
+    SRV_HAL_PT_WALK_RESULT_UNMAPPED, /**< The virtual address does not have a physical page mapped to it */
+    SRV_HAL_PT_WALK_RESULT_NOMEM,    /**< Physical memory exhausted. The page allocator returned @c NULL */
+    SRV_HAL_PT_WALK_RESULT_INVALID,  /**< The walk result is invalid/indeterminate */
+} srv_hal_pt_walk_result_t;
+
 /**
  * @brief Unmask interrupts from being generated on the processor
  */
@@ -45,6 +58,16 @@ void srv_hal_DisableInterrupts(void);
  * @param[in] pte Pointer to the Page Table Entry
  */
 void srv_hal_MarkPTEValid(page_table_entry_t* pte);
+
+/**
+ * @brief Determine if a PTE is a leaf (not a Page Directory)
+ *
+ * @param[in] pte The page table entry to query
+ *
+ * @return true  The Page Table entry is a leaf
+ * @return false The Page Table entry is a directory entry
+ */
+bool srv_hal_IsPTELeaf(const page_table_entry_t* pte);
 
 /**
  * @brief Mark a Page Table Entry as readable
@@ -167,6 +190,18 @@ char* srv_hal_GetExceptionString(const srv_hal_exception_cause_t cause);
  * @return @c NULL if the given page table entry is unmapped or cannot be found
  */
 page_table_entry_t* srv_hal_WalkPageTable(const page_table_t* page_table, srv_virtual_address_t va);
+
+/**
+ * @brief
+ *
+ * @param[in]  page_table
+ * @param[in]  va
+ * @param[in]  alloc_page
+ * @param[out] pte
+ *
+ * @return srv_hal_pt_walk_result_t
+ */
+srv_hal_pt_walk_result_t srv_hal_EnsurePage(page_table_t* page_table, srv_virtual_address_t va, page_alloc_fn_t alloc_page, page_table_entry_t** pte);
 
 /**
  * @brief Convert a physical address to a Virtual Address
