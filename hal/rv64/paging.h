@@ -15,8 +15,11 @@
 #define SRV_PAGING_PTE_OFFSET_SHIFT    12UL /**< Number of bits that make up the offset field of the Virtual Address */
 #define SRV_PAGING_PTE_PAGE_SHIFT      10UL /**< Page shift */
 
+#define SRV_PAGE_SIZE                  4096ULL /**< The size of a single page */
+
+#define SRV_PAGING_DIRECT_MAP_BASE     (uintptr_t)0xFFFFFFC000000000ULL
+#define SRV_PAGING_IOMAP_BASE          (uintptr_t)0xFFFFFFE000000000ULL
 #define SRV_PAGING_KERNEL_VIRTUAL_BASE (uintptr_t)0xFFFFFFFF80000000ULL
-#define SRV_PAGING_KERNEL_REGION_BASE  (uintptr_t)0xFFFFFFFF00000000ULL
 
 typedef uint64_t           page_table_entry_t;                     /** Page Table Entry typedef */
 typedef page_table_entry_t page_table_t[SRV_PAGING_PTE_PER_TABLE]; /** Page Table Typedef */

@@ -13,8 +13,6 @@
 #include <hal.h>
 #include <stddef.h>
 
-#define SRV_PAGE_SIZE 4096ULL /**< The size of a single page */
-
 typedef void* page_t; /**< Physical page typedef */
 
 /**
