@@ -34,4 +34,16 @@ static inline void srv_VMFence(void)
                  : "memory");
 }
 
+/**
+ * @brief Rounds up @c size to the next multiple of the page size
+ *
+ * @param[in] size
+ *
+ * @return The value of @c size rounded to the next page
+ */
+static inline size_t srv_RoundToPageSize(const size_t size)
+{
+    return ((size + SRV_PAGE_SIZE - 1ULL) & ~(SRV_PAGE_SIZE - 1ULL));
+}
+
 #endif
