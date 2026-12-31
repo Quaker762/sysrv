@@ -172,7 +172,7 @@ srv_hal_pt_walk_result_t srv_hal_EnsurePage(page_table_t* page_table, srv_virtua
 void* srv_hal_PhysToVirt(srv_physical_address_t pa)
 {
     /* Add the base virtual address onto the physical address */
-    const uintptr_t va = (pa + SRV_PAGING_KERNEL_REGION_BASE);
+    const uintptr_t va = (pa + SRV_PAGING_DIRECT_MAP_BASE);
 
     /* Perform cast-fu*/
     void* va_as_ptr = (void*)va;
@@ -183,7 +183,7 @@ void* srv_hal_PhysToVirt(srv_physical_address_t pa)
 srv_physical_address_t srv_hal_VirtToPhys(const void* va)
 {
     /* Perform cast-fu to get turn va into a uintptr_t (so we can do math on it) */
-    const uintptr_t va_as_uintptr = (uintptr_t)va - SRV_PAGING_KERNEL_REGION_BASE;
+    const uintptr_t va_as_uintptr = (uintptr_t)va - SRV_PAGING_DIRECT_MAP_BASE;
 
     return (srv_physical_address_t)va_as_uintptr;
 }

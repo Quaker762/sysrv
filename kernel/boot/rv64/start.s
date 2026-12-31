@@ -64,6 +64,12 @@ _start:
     add a2, a2, a1
     jal ra, __boot_map_virt_to_phys
 
+    # Establish the bootstrap direct mapping
+    la a0, __boot_root_page_table
+    li a1, 0x80000000
+    li a2, 0xFFFFFFC080000000
+    jal ra, __boot_map_virt_to_phys
+
     srli a0, a0, 12
     li t1, 8
     slli t1, t1, 60                # Shift mode to bits 63:60
