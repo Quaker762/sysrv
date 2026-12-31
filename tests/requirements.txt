@@ -1,0 +1,12 @@
+# Test runner and protection against hung target tests
+pytest
+pytest-timeout
+
+# ELF symbols, sections and DWARF debug information
+pyelftools
+
+# Control an RV64-capable GDB through its machine interface
+pygdbmi
+
+# QEMU Monitor Protocol (VM lifecycle and memory dumps)
+qemu.qmp

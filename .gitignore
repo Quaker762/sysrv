@@ -54,3 +54,7 @@ dkms.conf
 # IDE objects
 .vscode
 compile_commands.json
+
+# Python testing stuff
+__init__.py
+**/__pycache__/**
