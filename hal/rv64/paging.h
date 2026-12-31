@@ -46,4 +46,12 @@ static inline size_t srv_RoundToPageSize(const size_t size)
     return ((size + SRV_PAGE_SIZE - 1ULL) & ~(SRV_PAGE_SIZE - 1ULL));
 }
 
+static inline bool srv_IsPageAligned(const size_t size)
+{
+    /* Check if the size is aligned to a page bounday */
+    const bool page_aligned = (size & (SRV_PAGE_SIZE - 1ULL));
+
+    return page_aligned
+}
+
 #endif
