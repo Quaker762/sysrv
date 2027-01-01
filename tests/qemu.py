@@ -77,3 +77,10 @@ class QemuTarget:
                                "-nographic"])
 
         return self
+
+    def _connect_gdb(self):
+        self._gdb = GdbController(command=["riscv64-unknown-elf-gdb",
+                                           "--quiet",
+                                           "--nx",
+                                           "--interpreter=mi2",
+                                           str(self.elf)])
