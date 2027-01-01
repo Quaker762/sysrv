@@ -172,20 +172,24 @@ class QemuTarget:
     """
         Call an inferior function through the debugger
     """
-    def call(self, symbol: str, *args: int | str) -> int:
+    def call(self, symbol: str, *args: int | str | None) -> int | None:
         arguments = ", ".join(
             hex(arg) if isinstance(arg, int) else arg
-            for arg in args
+            for arg in args if arg is not None
         )
-
-        expression = f"(unsigned long){symbol}({arguments})"
-
-        # Call the inferior function
+        expression = f"{symbol}({arguments})"
         result = self._gdb_command(
             f"-data-evaluate-expression {dumps(expression)}"
         )
 
-        return int(result["value"], 0)
+        value = result["value"]
+        if value == "void":
+            return None
+        if value in ("true", "false"):
+            return int(value == "true")
+
+        # GDB can append a symbol name to a pointer return value.
+        return int(value.split(maxsplit=1)[0], 0)
 
     def _read_memory(self, address: int | str, size: int) -> int:
         expression = hex(address) if isinstance(address, int) else address
