@@ -37,6 +37,7 @@ class QemuTarget:
 
         self.gdb_socket = work_dir / "gdb.sock"
         self.qmp_socket = work_dir / "qmp.sock"
+        self.serial_socket = work_dir / "serial.sock"
 
         self._process: Popen | None = None
         self._gdb: GdbController | None = None
@@ -73,11 +74,14 @@ class QemuTarget:
                                "-kernel",
                                f"{self.elf}",
                                "-serial",
-                               "unix:/tmp/sysrv-serial.sock,server=on,wait=off",
+                               f"unix:{self.serial_socket},server=on,wait=off",
                                "-qmp",
-                               "unix:/tmp/sysrv-qmp.sock,server=on,wait=off",
+                               f"unix:{self.qmp_socket},server=on,wait=off",
+                               "-chardev",
+                               f"socket,path={self.gdb_socket},server=on,wait=off,id=gdb0",
+                               "-gdb",
+                               "chardev:gdb0",
                                "-S",
-                               "-s",
                                "-m",
                                f"{self.memory}",
                                "-nographic"])
