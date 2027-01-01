@@ -61,3 +61,14 @@ add_kernel_test(test_fdt
     "${SYSRV_ROOT}/hal/rv64/debug.c"
     "${SYSRV_ROOT}/hal/rv64/sbicall.c"
 )
+
+add_kernel_test(test_spinlock
+    spinlock/init.c
+    "${SYSRV_ROOT}/hal/rv64/sbicall.c"
+    "${SYSRV_ROOT}/hal/rv64/debug.c"
+    "${SYSRV_ROOT}/hal/rv64/cpu.c"
+    "${SYSRV_ROOT}/kernel/kstdlib/string.c"
+    "${SYSRV_ROOT}/kernel/kstdlib/stdio.c"
+    "${SYSRV_ROOT}/kernel/lock/spinlock.c"
+    "${SYSRV_ROOT}/kernel/panic.c"
+)
