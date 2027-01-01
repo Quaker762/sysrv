@@ -43,3 +43,12 @@ def test_fdt_get_memory_size(target: QemuTarget):
     # Call srv_fdt_GetMemorySize
     fdt_ram_size = target.call("srv_fdt_GetMemorySize", None)
     assert fdt_ram_size == expected_ram_size
+
+
+def test_fdt_get_fdt_size(target: QemuTarget):
+    # Run until we get to srv_TestLoop
+    target.run_until("srv_TestLoop")
+
+    # Call srv_fdt_GetMemorySize
+    fdt_size = target.call("srv_fdt_GetFDTSize", None)
+    assert fdt_size != 0
