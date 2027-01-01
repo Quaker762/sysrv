@@ -41,5 +41,7 @@ def target(request, tmp_path):
     with QemuTarget(
         elf=Path(request.param),
         work_dir=tmp_path,
+        # Explicitly request 128MiB of RAM
+        memory="128M"
     ) as instance:
         yield instance
