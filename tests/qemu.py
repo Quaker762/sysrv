@@ -142,6 +142,47 @@ class QemuTarget:
         """Set a breakpoint at a given function."""
         self._gdb_command(f"-break-insert {symbol}")
 
+    def run_until(self, symbol: str, timeout: float = 5.0) -> None:
+        breakpoint = self._gdb_command(f"-break-insert -h -t {symbol}")
+        number = breakpoint["bkpt"]["number"]
+
+        self._gdb.write("-exec-continue", read_response=False)
+        deadline = monotonic() + timeout
+
+        while (remaining := deadline - monotonic()) > 0:
+            responses = self._gdb.get_gdb_response(
+                timeout_sec=remaining,
+                raise_error_on_timeout=False,
+            )
+
+            for response in responses:
+                if response["message"] == "error":
+                    raise RuntimeError(response["payload"])
+
+                if response["message"] == "stopped":
+                    payload = response["payload"]
+
+                    if payload.get("bkptno") == number:
+                        return
+
+                    raise RuntimeError(f"Unexpected stop: {payload}")
+
+        raise TimeoutError(f"Timed out waiting for {symbol}")
+
+    """
+        Call an inferior function through the debugger
+    """
+    def call(self, symbol: str, *args: int) -> int:
+        arguments = ", ".join(hex(arg) for arg in args if arg is not None)
+        expression = f"(unsigned long){symbol}({arguments})"
+
+        # Call the inferior function
+        result = self._gdb_command(
+            f"-data-evaluate-expression {dumps(expression)}"
+        )
+
+        return int(result["value"], 0)
+
     def _read_memory(self, address: int | str, size: int) -> int:
         expression = hex(address) if isinstance(address, int) else address
         result = self._gdb_command(f"-data-read-memory-bytes {dumps(expression)} {size}")
