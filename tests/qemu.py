@@ -98,3 +98,9 @@ class QemuTarget:
                                            "--nx",
                                            "--interpreter=mi2",
                                            str(self.elf)])
+
+    """
+        Set a breakpoint at a given function
+    """
+    def break_at_function(self, symbol):
+        self._gdb.write(f"-break-insert {symbol}")
