@@ -172,8 +172,12 @@ class QemuTarget:
     """
         Call an inferior function through the debugger
     """
-    def call(self, symbol: str, *args: int) -> int:
-        arguments = ", ".join(hex(arg) for arg in args if arg is not None)
+    def call(self, symbol: str, *args: int | str) -> int:
+        arguments = ", ".join(
+            hex(arg) if isinstance(arg, int) else arg
+            for arg in args
+        )
+
         expression = f"(unsigned long){symbol}({arguments})"
 
         # Call the inferior function
