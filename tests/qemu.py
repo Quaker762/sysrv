@@ -49,8 +49,14 @@ class QemuTarget:
     def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.close()
 
-    def close(self):
-        self._process.kill()
+    def close(self) -> None:
+        # Make sure the process was actually spawned
+        if self._process is not None:
+            # If the process is dead (we can't poll it) then close
+            if self._process.poll() is None:
+                self._process.kill()
+
+            self._process.wait(timeout=5)
 
     def _launch_qemu(self):
         # Construct the QEMU bin name from the target name
