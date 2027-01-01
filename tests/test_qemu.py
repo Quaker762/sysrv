@@ -1,3 +1,10 @@
+#
+# Test cases for the QemuTarget class
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2027 Jesse Buhagiar
+#
+
 from pathlib import Path
 
 import pytest
