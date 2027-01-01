@@ -76,6 +76,10 @@ class QemuTarget:
                                f"{self.memory}",
                                "-nographic"])
 
+        # Make sure the process actually spawned
+        if self._process.poll() is not None:
+            raise RuntimeError("QEMU failed to launch")
+
         return self
 
     def _connect_gdb(self):
