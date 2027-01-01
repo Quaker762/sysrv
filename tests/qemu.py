@@ -10,9 +10,12 @@
 # Copyright (C) 2027 Jesse Buhagiar
 #
 
-from pygdbmi.gdbcontroller import GdbController
+from json import dumps
 from pathlib import Path
 from subprocess import Popen
+from time import monotonic, sleep
+
+from pygdbmi.gdbcontroller import GdbController
 
 
 class QemuTarget:
@@ -43,7 +46,12 @@ class QemuTarget:
         self._gdb: GdbController | None = None
 
     def __enter__(self) -> "QemuTarget":
-        self._launch_qemu()
+        try:
+            self._launch_qemu()
+            self._connect_gdb()
+        except BaseException:
+            self.close()
+            raise
 
         return self
 
@@ -51,13 +59,16 @@ class QemuTarget:
         self.close()
 
     def close(self) -> None:
-        # Make sure the process was actually spawned
-        if self._process is not None:
-            # If the process is dead (we can't poll it) then close
-            if self._process.poll() is None:
-                self._process.kill()
+        try:
+            if self._gdb is not None:
+                self._gdb.exit()
+                self._gdb = None
+        finally:
+            if self._process is not None:
+                if self._process.poll() is None:
+                    self._process.kill()
 
-            self._process.wait(timeout=5)
+                self._process.wait(timeout=5)
 
     def _launch_qemu(self):
         # Construct the QEMU bin name from the target name
@@ -93,14 +104,82 @@ class QemuTarget:
         return self
 
     def _connect_gdb(self):
+        if self._process is None:
+            raise RuntimeError("QEMU has not been launched")
+
+        # QEMU creates the GDB socket asynchronously after launch.
+        deadline = monotonic() + 5
+        while not self.gdb_socket.exists():
+            if self._process.poll() is not None:
+                raise RuntimeError("QEMU exited before opening the GDB socket")
+            if monotonic() >= deadline:
+                raise TimeoutError("Timed out waiting for the QEMU GDB socket")
+            sleep(0.01)
+
         self._gdb = GdbController(command=["riscv64-unknown-elf-gdb",
                                            "--quiet",
                                            "--nx",
                                            "--interpreter=mi2",
                                            str(self.elf)])
+        self._gdb_command(f"-target-select remote {self.gdb_socket}",
+                          expected="connected")
 
-    """
-        Set a breakpoint at a given function
-    """
+    def _gdb_command(self, command: str, expected: str = "done"):
+        if self._gdb is None:
+            raise RuntimeError("GDB is not connected")
+
+        for response in self._gdb.write(command, timeout_sec=5):
+            if response["type"] == "result":
+                if response["message"] != expected:
+                    raise RuntimeError(
+                        f"GDB command failed: {command}: {response['payload']}"
+                    )
+                return response["payload"]
+
+        raise RuntimeError(f"No GDB result for command: {command}")
+
     def break_at_function(self, symbol):
-        self._gdb.write(f"-break-insert {symbol}")
+        """Set a breakpoint at a given function."""
+        self._gdb_command(f"-break-insert {symbol}")
+
+    def _read_memory(self, address: int | str, size: int) -> int:
+        expression = hex(address) if isinstance(address, int) else address
+        result = self._gdb_command(f"-data-read-memory-bytes {dumps(expression)} {size}")
+
+        # GDB may return multiple blocks for a single memory read.
+        data = bytearray()
+        blocks = sorted(result["memory"], key=lambda block: int(block["offset"], 16))
+        for block in blocks:
+            if int(block["offset"], 16) != len(data):
+                raise RuntimeError(f"Incomplete memory read at {expression}")
+            data.extend(bytes.fromhex(block["contents"]))
+
+        if len(data) != size:
+            raise RuntimeError(f"Incomplete memory read at {expression}")
+
+        # The RV64 kernel uses little-endian memory.
+        return int.from_bytes(data, byteorder="little")
+
+    def read8_at_symbol(self, symbol: str) -> int:
+        return self._read_memory(f"&{symbol}", 1)
+
+    def read8_at_address(self, address: int | str) -> int:
+        return self._read_memory(address, 1)
+
+    def read16_at_symbol(self, symbol: str) -> int:
+        return self._read_memory(f"&{symbol}", 2)
+
+    def read16_at_address(self, address: int | str) -> int:
+        return self._read_memory(address, 2)
+
+    def read32_at_symbol(self, symbol: str) -> int:
+        return self._read_memory(f"&{symbol}", 4)
+
+    def read32_at_address(self, address: int | str) -> int:
+        return self._read_memory(address, 4)
+
+    def read64_at_symbol(self, symbol: str) -> int:
+        return self._read_memory(f"&{symbol}", 8)
+
+    def read64_at_address(self, address: int | str) -> int:
+        return self._read_memory(address, 8)
