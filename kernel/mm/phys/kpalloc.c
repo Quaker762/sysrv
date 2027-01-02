@@ -133,7 +133,15 @@ void srv_kpalloc_FreePage(void* page_ptr)
         srv_KernelPanic("page_addr >= phys_pages_end");
     }
 
-    const size_t bit_index = kpalloc_bitmap_AddressToBitIndex(page_addr);
+    const size_t bit_index          = kpalloc_bitmap_AddressToBitIndex(page_addr);
+    const bool   page_already_freed = (kpalloc_bitmap_IsBitSet(bit_index) == false);
+
+    /* Catch any attempt at a double free */
+    if (page_already_freed)
+    {
+        srv_KernelPanic("attempted double free in srv_kpalloc_FreePage!");
+    }
+
     kpalloc_bitmap_UnsetBit(bit_index);
 
     free_pages++;
