@@ -233,7 +233,6 @@ def test_kpalloc_all_pages_reserved(target: QemuTarget):
     assert target.read64_at_symbol("free_pages") == 0
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="kpalloc increments free_pages for invalid aligned frees")
 @pytest.mark.parametrize("invalid_free", ["double_free", "past_end"])
 def test_kpalloc_invalid_aligned_free(target: QemuTarget, invalid_free: str):
     base = _init_small_allocator(target, 64 * PAGE_SIZE)
