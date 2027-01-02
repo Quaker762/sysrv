@@ -195,7 +195,21 @@ class QemuTarget:
         Get a list of all the registers on the target
     """
     def get_all_register_names(self) -> list[str]:
-        return self._gdb_command("-data-list-register-names")
+        return self._gdb_command("-data-list-register-names")['register-names']
+
+    def set_register_value(self, register_name: str, value: int):
+        expression = f"-data-evaluate-expression \"${register_name} = {hex(value)}\""
+        return self._gdb_command(expression)
+
+    def get_register_value(self, register_name: str) -> int | None:
+        registers = self.get_all_register_names()
+        if register_name not in registers:
+            print(f"register {register_name} not in registers!")
+            return None
+
+        register_number = registers.index(register_name)
+        result = self._gdb_command(f"-data-list-register-values x {register_number}")
+        return int(result["register-values"][0]["value"], 16)
 
     def _read_memory(self, address: int | str, size: int) -> int:
         expression = hex(address) if isinstance(address, int) else address

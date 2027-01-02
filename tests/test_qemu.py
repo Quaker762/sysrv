@@ -102,3 +102,11 @@ def test_qemu_get_all_registers(target: QemuTarget):
     print(registers)
 
     assert registers is not None
+
+@pytest.mark.timeout(10)
+@pytest.mark.parametrize("target", [KERNEL_ELF], indirect=True)
+def test_qemu_set_get_register_value(target: QemuTarget):
+    target.set_register_value("t1", 0xaabbccdd00112233)
+    value = target.get_register_value("t1")
+
+    assert value == 0xaabbccdd00112233
