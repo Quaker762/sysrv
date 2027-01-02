@@ -214,7 +214,6 @@ def test_kpalloc_partial_bitmap_word(target: QemuTarget, page_count: int):
     assert target.read64_at_symbol("free_pages") == 0
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="kpalloc decrements free_pages for already-reserved pages")
 def test_kpalloc_overlapping_reservations(target: QemuTarget):
     base = _init_small_allocator(target, 64 * PAGE_SIZE)
     target.call("srv_kpalloc_MarkRegionUnusable", base, 2 * PAGE_SIZE)

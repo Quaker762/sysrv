@@ -152,14 +152,16 @@ void srv_kpalloc_MarkRegionUnusable(srv_physical_address_t base_address, size_t 
     const size_t pages = length / SRV_PAGE_SIZE;
 
     /* Walk the bitmap and mark each consecutive bit as used */
-    size_t curr_bit_index = kpalloc_bitmap_AddressToBitIndex(base_address);
+    size_t first_bit = kpalloc_bitmap_AddressToBitIndex(base_address);
     for (size_t page = 0UL; page < pages; page++)
     {
-        /* Yeah, this could probably have been a while loop, but I like bounded loops a bit better */
-        (void)page;
+        const size_t bit_index = first_bit + page;
 
-        kpalloc_bitmap_SetBit(curr_bit_index);
-        curr_bit_index++;
-        free_pages--; /* We are now down a page */
+        /* Only mark the page as reserved if it isn't already so */
+        if (kpalloc_bitmap_IsBitSet(bit_index) == false)
+        {
+            kpalloc_bitmap_SetBit(bit_index);
+            free_pages--; /* We are now down a page */
+        }
     }
 }
