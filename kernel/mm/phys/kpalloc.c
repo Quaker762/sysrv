@@ -27,6 +27,7 @@ static physalloc_bmap_entry_t* page_bitmap = NULL;
 
 static uintptr_t free_pages         = 0ULL; /**< Number of memory pages in the system */
 static uintptr_t phys_base_address  = 0ULL; /**< Base address of physical memory */
+static uintptr_t phys_pages_end     = 0ULL; /**< End of the physical pages */
 static size_t    bitmap_entry_count = 0ULL;
 
 /**
@@ -78,6 +79,7 @@ void srv_kpalloc_InitPageAllocator(uintptr_t base_address, size_t memory_size)
 {
     phys_base_address = base_address; /* Set the physical base address of all RAM */
     free_pages        = (memory_size / SRV_PAGE_SIZE);
+    phys_pages_end    = (base_address + memory_size);
 
     /* Work out how many uint64_t's there are in our bitmap */
     bitmap_entry_count = (free_pages / PHYSALLOC_PAGES_PER_ENTRY);
@@ -123,6 +125,12 @@ void srv_kpalloc_FreePage(void* page_ptr)
     if ((page_addr & (SRV_PAGE_SIZE - 1ULL)) != 0ULL)
     {
         srv_KernelPanic("page_ptr misaligned on page free!");
+    }
+
+    /* Make sure someone isn't freeing a page past the end of the free memory range*/
+    if (page_addr >= phys_pages_end)
+    {
+        srv_KernelPanic("page_addr >= phys_pages_end");
     }
 
     const size_t bit_index = kpalloc_bitmap_AddressToBitIndex(page_addr);
