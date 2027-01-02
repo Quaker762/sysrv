@@ -191,6 +191,12 @@ class QemuTarget:
         # GDB can append a symbol name to a pointer return value.
         return int(value.split(maxsplit=1)[0], 0)
 
+    """
+        Get a list of all the registers on the target
+    """
+    def get_all_register_names(self) -> list[str]:
+        return self._gdb_command("-data-list-register-names")
+
     def _read_memory(self, address: int | str, size: int) -> int:
         expression = hex(address) if isinstance(address, int) else address
         result = self._gdb_command(f"-data-read-memory-bytes {dumps(expression)} {size}")

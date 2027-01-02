@@ -91,3 +91,14 @@ def test_qemu_read_invalid_address(target: QemuTarget) -> None:
 def test_qemu_read_invalid_symbol(target: QemuTarget) -> None:
     with pytest.raises(RuntimeError, match="No symbol"):
         target.read64_at_symbol("__nonexistent_test_symbol")
+
+
+@pytest.mark.timeout(10)
+@pytest.mark.parametrize("target", [KERNEL_ELF], indirect=True)
+def test_qemu_get_all_registers(target: QemuTarget):
+    registers = target.get_all_register_names()
+
+    # Print them out (so that we can see if -s is passed to pytest)
+    print(registers)
+
+    assert registers is not None
