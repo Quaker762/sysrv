@@ -11,6 +11,8 @@
 #include <mm/kalloc.h>
 #include <panic.h>
 
+#include <string.h>
+
 typedef uint64_t physalloc_bmap_entry_t;
 
 #define PHYSALLOC_BITS_PER_ENTRY  (sizeof(physalloc_bmap_entry_t) * 8ULL) /**< Number of bits in a bitmap array entry */
@@ -82,8 +84,21 @@ void srv_kpalloc_InitPageAllocator(uintptr_t base_address, size_t memory_size)
     phys_pages_end    = (base_address + memory_size);
 
     /* Work out how many uint64_t's there are in our bitmap */
-    bitmap_entry_count = (free_pages / PHYSALLOC_PAGES_PER_ENTRY);
-    page_bitmap        = srv_kalloc_EternalAlloc(bitmap_entry_count * sizeof(uint64_t));
+    bitmap_entry_count       = ((free_pages + PHYSALLOC_PAGES_PER_ENTRY - 1ULL) / PHYSALLOC_PAGES_PER_ENTRY);
+    const size_t bitmap_size = bitmap_entry_count * sizeof(*page_bitmap);
+
+    /* Allocate the bitmap */
+    page_bitmap = srv_kalloc_EternalAlloc(bitmap_size);
+    memset(page_bitmap, 0, bitmap_size);
+
+    /* Work out how many extra remaining pages we have */
+    const size_t remaining_pages = free_pages % PHYSALLOC_PAGES_PER_ENTRY;
+
+    /* Mark them as not used */
+    if (remaining_pages != 0)
+    {
+        page_bitmap[bitmap_entry_count - 1] = PHYSALLOC_NO_FREE_PAGES << remaining_pages;
+    }
 }
 
 void* srv_kpalloc_AllocPage(void)

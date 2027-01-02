@@ -202,7 +202,6 @@ def test_kpalloc_misaligned_free(target: QemuTarget, offset: int):
     assert target.read64_at_symbol("free_pages") == free_pages
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="kpalloc truncates partial bitmap words")
 @pytest.mark.parametrize("page_count", [1, 65])
 def test_kpalloc_partial_bitmap_word(target: QemuTarget, page_count: int):
     base = _init_small_allocator(target, page_count * PAGE_SIZE)
