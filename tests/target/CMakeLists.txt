@@ -72,3 +72,16 @@ add_kernel_test(test_spinlock
     "${SYSRV_ROOT}/kernel/lock/spinlock.c"
     "${SYSRV_ROOT}/kernel/panic.c"
 )
+
+add_kernel_test(test_kpalloc
+    kpalloc/init.c
+    "${SYSRV_ROOT}/kernel/drivers/fdt/fdt.c"
+    "${SYSRV_ROOT}/kernel/mm/kalloc.c"
+    "${SYSRV_ROOT}/kernel/mm/phys/kpalloc.c"
+    "${SYSRV_ROOT}/kernel/panic.c"
+    "${SYSRV_ROOT}/kernel/kstdlib/string.c"
+    "${SYSRV_ROOT}/kernel/kstdlib/stdio.c"
+    "${SYSRV_ROOT}/hal/rv64/cpu.c"
+    "${SYSRV_ROOT}/hal/rv64/debug.c"
+    "${SYSRV_ROOT}/hal/rv64/sbicall.c"
+)
